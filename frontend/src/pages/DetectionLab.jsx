@@ -1,16 +1,23 @@
 import { useEffect, useState } from "react";
 import { Header, Card, Notice } from "../components/ui";
+import { IconShieldAlert, IconShieldOk } from "../components/Icons";
 import useData from "../lib/useData";
 import { api } from "../lib/api";
 
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
 
-const Verdict = ({ r }) => (
-  <div className="verdict">
-    <span className={`pill ${r.label === 1 ? "ransom" : "benign"}`}>{r.label === 1 ? "Ransomware" : "Goodware"}</span>
-    <span>{pct(r.ransomware_probability)} ransomware probability</span>
-  </div>
-);
+const Verdict = ({ r }) => {
+  const bad = r.label === 1;
+  return (
+    <div className={`vp ${bad ? "threat" : "clear"}`}>
+      <span style={{ color: bad ? "var(--ransom)" : "var(--benign)" }}>{bad ? <IconShieldAlert /> : <IconShieldOk />}</span>
+      <div>
+        <h3>{bad ? "Ransomware detected" : "Looks like normal activity"}</h3>
+        <p>{r.name === "goodware" ? "Goodware" : "Ransomware"}: {pct(r.ransomware_probability)} ransomware probability</p>
+      </div>
+    </div>
+  );
+};
 
 export default function DetectionLab() {
   const samples = useData("samples.json");
@@ -82,7 +89,7 @@ export default function DetectionLab() {
 
   return (
     <>
-      <Header title="Detection Lab" text="Test the trained models on one event record (67 numeric features)." />
+      <Header title="Detection Lab" text="Give a detector one system event and see whether it calls it ransomware. A record is a set of 67 numeric signals." />
       <div className="body">
         {noSamples && (
           <Notice kind="warn">
@@ -95,9 +102,9 @@ export default function DetectionLab() {
             <button className="btn benign" disabled={noSamples} onClick={() => pick("goodware")}>Load a goodware sample</button>
             <label className="btn">Upload JSON<input type="file" accept=".json" onChange={onFile} hidden /></label>
           </div>
-          <textarea className="field" value={text} spellCheck={false}
+          <div className={`scanwrap${busy ? " busy" : ""}`}><textarea className="field" value={text} spellCheck={false}
             onChange={(e) => { setText(e.target.value); setKnown(null); }}
-            placeholder='{"@timestamp": 1729097071.5, "event.code": 11, ...}' aria-label="Record as JSON" />
+            placeholder='{"@timestamp": 1729097071.5, "event.code": 11, ...}' aria-label="Record as JSON" /></div>
           {known && <p className="muted" style={{ margin: 0 }}>This sample comes from the dataset and is labelled <b>{known}</b>.</p>}
         </Card>
 
@@ -108,7 +115,7 @@ export default function DetectionLab() {
                 <option key={m} value={m}>{m}{models?.[m] ? ` (${models[m].type}, ${models[m].trained_on.replace("dataset-", "")})` : ""}</option>
               ))}
             </select>
-            <button className="btn fill" disabled={busy || !models} onClick={() => run(false)}>Run detection</button>
+            <button className="btn fill" disabled={busy || !models} onClick={() => run(false)}>{busy ? "Scanning" : "Run detection"}</button>
             <button className="btn" disabled={busy || !models} onClick={() => run(true)}>Compare all models</button>
           </div>
         </Card>

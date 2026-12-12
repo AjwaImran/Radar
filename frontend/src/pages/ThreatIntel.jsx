@@ -53,7 +53,7 @@ export default function ThreatIntel() {
   if (samples === null) {
     return (
       <>
-        <Header title="Threat Intelligence" text="Send events to a model and watch ADWIN look for a change in its error rate." />
+        <Header title="Threat Intelligence" text="Send events to a detector and watch ADWIN, the drift alarm, look for a sudden rise in its mistakes." />
         <div className="body">
           <Notice kind="warn">results/samples.json was not found. Create it with the last section of the notebook, then refresh this page.</Notice>
         </div>
@@ -63,7 +63,7 @@ export default function ThreatIntel() {
 
   return (
     <>
-      <Header title="Threat Intelligence" text="Send events to a model and watch ADWIN look for a change in its error rate." />
+      <Header title="Threat Intelligence" text="Send events to a detector and watch ADWIN, the drift alarm, look for a sudden rise in its mistakes." />
       <div className="body">
         {error && <Notice kind="error">{error}</Notice>}
         <Card title="Send events">
@@ -85,14 +85,19 @@ export default function ThreatIntel() {
         <Card title="ADWIN monitor">
           <Stats items={[["Events seen", status.rows_seen], ["Drifts detected", status.drift_rows.length],
             ["Errors in the list below", log.filter((e) => e.error).length]]} />
+          {log.length > 0 && (
+            <div className="pulse" role="img" aria-label="Recent events: green correct, red wrong, amber drift alarm">
+              {[...log].reverse().map((e) => <i key={e.row} className={e.drift_detected ? "drift" : e.error ? "bad" : ""} title={`Event ${e.row}`} />)}
+            </div>
+          )}
           {status.drift_rows.length > 0 && (
-            <p style={{ marginBottom: 0 }}><b>Drift detected at events:</b> {status.drift_rows.join(", ")}</p>
+            <p style={{ margin: "14px 0 0" }}><b>Drift detected at events:</b> {status.drift_rows.join(", ")}</p>
           )}
         </Card>
 
         <Card title="Latest events">
           {log.length === 0 ? <p className="muted" style={{ margin: 0 }}>No events yet. Send one above.</p> : (
-            <div className="scroll">
+            <div className="scroll tall">
               <table>
                 <thead><tr><th>Event</th><th>True label</th><th>Model said</th><th>Probability</th><th>Wrong?</th><th>Drift</th></tr></thead>
                 <tbody>

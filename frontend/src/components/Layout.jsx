@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, Link } from "react-router-dom";
 import { api } from "../lib/api";
+import { Mark, IconHome, IconData, IconModels, IconStatus, IconLab, IconIntel } from "./Icons";
 
 const NAV = [
-  { to: "/", label: "Dataset overview" },
-  { to: "/models", label: "Model comparison" },
-  { to: "/dashboard", label: "Main Dashboard" },
-  { to: "/lab", label: "Detection Lab" },
-  { to: "/intel", label: "Threat Intelligence" },
+  { to: "/", label: "Home", icon: IconHome },
+  { to: "/dataset", label: "Dataset overview", icon: IconData },
+  { to: "/models", label: "Model comparison", icon: IconModels },
+  { to: "/dashboard", label: "Main Dashboard", icon: IconStatus },
+  { to: "/lab", label: "Detection Lab", icon: IconLab },
+  { to: "/intel", label: "Threat Intelligence", icon: IconIntel },
 ];
 
 export default function Layout() {
@@ -19,10 +21,10 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="side">
-        <div className="brand">RADAR</div>
-        <nav>
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end>{n.label}</NavLink>
+        <Link to="/" className="brand"><Mark />RADAR</Link>
+        <nav aria-label="Main">
+          {NAV.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} end><Icon />{label}</NavLink>
           ))}
         </nav>
         <div className="backend">

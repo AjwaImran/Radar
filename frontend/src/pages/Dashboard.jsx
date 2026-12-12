@@ -23,7 +23,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <Header title="Main dashboard" text="Which models the backend is serving, and what ADWIN has seen so far." />
+      <Header title="Main dashboard" text="The detectors the backend is running right now, and how many events and drift alarms each one has seen." />
       <div className="body">
         {error && <Notice kind="error">{error}</Notice>}
         {models && (
@@ -36,7 +36,7 @@ export default function Dashboard() {
                   <tbody>
                     {names.map((n) => (
                       <tr key={n}>
-                        <td>{n}</td><td>{models[n].type}</td><td>{models[n].trained_on.replace("dataset-", "")}</td>
+                        <td><b>{n}</b></td><td>{models[n].type}</td><td>{models[n].trained_on.replace("dataset-", "")}</td>
                         <td>{models[n].features}</td>
                         <td>{drifts[n]?.rows_seen ?? 0}</td><td>{drifts[n]?.drift_rows.length ?? 0}</td>
                       </tr>

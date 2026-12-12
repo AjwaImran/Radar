@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import useData from "../lib/useData";
 import { Header, Card, Stats, Tabs } from "../components/ui";
+import { TICK, GRID, AXIS, TOOLTIP, BENIGN, RANSOM } from "../lib/chart";
 
 const toRows = (obj) => Object.entries(obj).map(([name, value]) => ({ name, value }));
 const n = (x) => x?.toLocaleString() ?? "not available";
@@ -9,10 +10,10 @@ const n = (x) => x?.toLocaleString() ?? "not available";
 const Bars = ({ data, color }) => (
   <ResponsiveContainer width="100%" height={280}>
     <BarChart data={data} layout="vertical">
-      <XAxis type="number" />
-      <YAxis type="category" dataKey="name" width={170} tick={{ fontSize: 12 }}
+      <XAxis type="number" tick={TICK} stroke={AXIS} />
+      <YAxis type="category" dataKey="name" width={170} tick={TICK} stroke={AXIS}
         tickFormatter={(t) => (t.length > 28 ? t.slice(0, 27) + "…" : t)} />
-      <Tooltip />
+      <Tooltip {...TOOLTIP} />
       <Bar dataKey="value" fill={color} radius={[0, 4, 4, 0]} isAnimationActive={false} />
     </BarChart>
   </ResponsiveContainer>
@@ -28,7 +29,7 @@ export default function Overview() {
 
   return (
     <>
-      <Header title="Dataset overview" text="Windows Sysmon events from the RADAR ransomware dataset.">
+      <Header title="Dataset overview" text="The Windows system events (Sysmon) that RADAR learns from: how many, how balanced, and which signals are used.">
         {d && <Tabs options={names} value={name} onChange={setPick} />}
       </Header>
       <div className="body">
@@ -58,9 +59,9 @@ export default function Overview() {
                 <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
                     <Pie data={classes} dataKey="value" innerRadius={65} outerRadius={100} isAnimationActive={false}>
-                      <Cell fill="#2f7d6b" /><Cell fill="#c23b55" />
+                      <Cell fill={BENIGN} stroke="none" /><Cell fill={RANSOM} stroke="none" />
                     </Pie>
-                    <Tooltip formatter={(v) => v.toLocaleString()} />
+                    <Tooltip {...TOOLTIP} formatter={(v) => v.toLocaleString()} />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="key">
@@ -72,11 +73,11 @@ export default function Overview() {
                   ))}
                 </div>
               </Card>
-              <Card title="Most common events"><Bars data={toRows(d.events)} color="#8a5f91" /></Card>
+              <Card title="Most common events"><Bars data={toRows(d.events)} color="#b78ac6" /></Card>
               <Card title="Missing values (%)">
                 {Object.values(d.missing).every((v) => v === 0)
                   ? <p>No missing values in the feature columns of the prepared dataset.</p>
-                  : <Bars data={toRows(d.missing)} color="#e3a72f" />}
+                  : <Bars data={toRows(d.missing)} color="#f4b942" />}
               </Card>
               <Card title="Engineered features">
                 <div className="chips">{data.features.map((f) => <span key={f}>{f}</span>)}</div>

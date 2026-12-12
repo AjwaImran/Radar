@@ -4,9 +4,10 @@ import {
 } from "recharts";
 import useData from "../lib/useData";
 import { Header, Card, Tabs, Notice } from "../components/ui";
+import { TICK, GRID, AXIS, TOOLTIP, LEGEND, SERIES } from "../lib/chart";
 
 const METRICS = [["accuracy", "Accuracy"], ["precision", "Precision"], ["recall", "Recall"], ["f1", "F1-score"], ["f2", "F2-score"]];
-const COLORS = ["#3b1f3f", "#8a5f91", "#2f7d6b", "#e3a72f", "#c23b55", "#4a7fa8"];
+const COLORS = SERIES;
 const pct = (x) => `${(x * 100).toFixed(2)}%`;
 const label = (r) => `${r.model} ${r.adwin ? "with" : "without"} ADWIN`;
 const short = (r) => `${r.model} ${r.adwin ? "+ADWIN" : ""}`.trim();
@@ -24,7 +25,7 @@ const PAPER = [
 function Matrix({ run }) {
   const c = run.confusion;
   const cell = (v, total, good) => (
-    <div className="cell" style={{ background: good ? "var(--benign)" : "var(--ransom)" }}>
+    <div className={`cell ${good ? "good" : "bad"}`}>
       {v.toLocaleString()}<br /><small>{total ? pct(v / total) : "0%"}</small>
     </div>
   );
@@ -65,7 +66,7 @@ export default function Models() {
 
   return (
     <>
-      <Header title="Model comparison" text="ARF, AdaBoost and Gaussian Naive Bayes, scored event by event (predict first, then learn).">
+      <Header title="Model comparison" text="Three detectors, each scored event by event: it predicts first and learns afterwards. ADWIN is the drift alarm that tells a model the attackers have changed.">
         {sets.length > 0 && <Tabs options={sets} value={set} onChange={setPick} />}
       </Header>
       <div className="body">
@@ -90,10 +91,10 @@ export default function Models() {
             <Card title="Performance comparison">
               <ResponsiveContainer width="100%" height={360}>
                 <BarChart data={current.map((r) => ({ ...r, name: short(r) }))}>
-                  <CartesianGrid vertical={false} stroke="#ddd5e0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                  <YAxis domain={[0, 1]} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
-                  <Tooltip formatter={pct} /><Legend />
+                  <CartesianGrid vertical={false} stroke={GRID} />
+                  <XAxis dataKey="name" tick={TICK} stroke={AXIS} />
+                  <YAxis domain={[0, 1]} tick={TICK} stroke={AXIS} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
+                  <Tooltip {...TOOLTIP} formatter={pct} /><Legend {...LEGEND} />
                   {METRICS.map(([k, t], i) => <Bar key={k} dataKey={k} name={t} fill={COLORS[i]} isAnimationActive={false} />)}
                 </BarChart>
               </ResponsiveContainer>
@@ -108,13 +109,13 @@ export default function Models() {
                   </div>
                 )}
                 <ResponsiveContainer width="100%" height={320}>
-                  <LineChart data={lineData}>
-                    <CartesianGrid vertical={false} stroke="#ddd5e0" />
-                    <XAxis dataKey="w" tick={{ fontSize: 12 }} label={{ value: "Stream position (120 windows)", position: "insideBottom", offset: -4 }} />
-                    <YAxis domain={[0, 1]} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
-                    <Tooltip formatter={(v) => (v == null ? "no ransomware in window" : pct(v))} /><Legend />
+                  <LineChart data={lineData} margin={{ bottom: 26 }}>
+                    <CartesianGrid vertical={false} stroke={GRID} />
+                    <XAxis dataKey="w" tick={TICK} stroke={AXIS} label={{ value: "Stream position (120 windows)", position: "insideBottom", offset: -4, fill: "#a898ae", fontSize: 12 }} />
+                    <YAxis domain={[0, 1]} tick={TICK} stroke={AXIS} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
+                    <Tooltip {...TOOLTIP} formatter={(v) => (v == null ? "no ransomware in window" : pct(v))} /><Legend {...LEGEND} verticalAlign="top" height={30} />
                     {lineRuns.map((r, i) => (
-                      <Line key={short(r)} dataKey={short(r)} stroke={COLORS[i % COLORS.length]} dot={false} strokeWidth={2}
+                      <Line key={short(r)} dataKey={short(r)} stroke={COLORS[i % COLORS.length]} dot={false} strokeWidth={1.8}
                         connectNulls isAnimationActive={false} />
                     ))}
                   </LineChart>
