@@ -1,0 +1,3 @@
+fastapi
+uvicorn
+river==0.27.0

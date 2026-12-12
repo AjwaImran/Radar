@@ -1,9 +1,19 @@
-processed_final/dataset-drift_processed.csv
-processed_final/dataset-imbalanced-5_processed.csv
-processed_final/dataset-imbalanced-10_processed.csv
-dataset-drift.zip
-dataset-imbalanced-5.zip
-dataset-imbalanced-10.zip
+# data (too large for git; see data/README.md)
+data/*
+!data/README.md
+*.zip
+*_processed.csv
+*_predictions.csv
 
+# python
 __pycache__/
 *.py[cod]
+venv/
+.venv/
+
+# notebooks
+.ipynb_checkpoints/
+
+# frontend
+node_modules/
+dist/
