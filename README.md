@@ -16,7 +16,6 @@ backend/     FastAPI service        main.py, requirements.txt, models/ (5 pickle
 frontend/    React application      pages, components, package.json
 results/     files the web app reads: overview.json, results.json, samples.json, figures/
 data/        dataset location (not in git, see data/README.md)
-docs/        API.md and project documents
 ```
 
 ## Run the web application
